@@ -1,65 +1,96 @@
-import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
-import { User } from './entities/user.entity';
+import { Injectable, Inject, ConflictException, NotFoundException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UsersService {
   constructor(
-    @InjectRepository(User)
-    private readonly userRepository: Repository<User>,
+    @Inject('DATABASE_CONNECTION') private readonly db: any, // Inyección manual obligatoria
   ) {}
 
-  async create(createUserDto: CreateUserDto) {
-    // Verificar si el email ya existe
-    const existingUser = await this.userRepository.findOne({ where: { email: createUserDto.email } });
-    if (existingUser) {
+  async create(createUserDto: any) {
+    const { email, password } = createUserDto;
+
+    // 1. Verificar si el email ya existe (SQL Puro)
+    const checkQuery = 'SELECT id FROM users WHERE email = $1';
+    const checkResult = await this.db.query(checkQuery, [email]);
+    
+    if (checkResult.rows.length > 0) {
       throw new ConflictException('El correo electrónico ya está registrado');
     }
 
-    // Encriptar la contraseña (Seguridad para el punto 6 del guion)
-    const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
+    // 2. Encriptar contraseña (Seguridad)
+    const hashedPassword = await bcrypt.hash(password, 10);
 
-    const newUser = this.userRepository.create({
-      ...createUserDto,
-      password: hashedPassword,
-    });
+    // 3. Insertar usuario (SQL Puro)
+    const insertQuery = `
+      INSERT INTO users (email, password) 
+      VALUES ($1, $2) 
+      RETURNING id, email;
+    `;
+    const result = await this.db.query(insertQuery, [email, hashedPassword]);
+    
+    return result.rows[0];
+  }
 
-    return await this.userRepository.save(newUser);
+  // Método vital para el Login
+  async findByEmail(email: string) {
+    const query = 'SELECT * FROM users WHERE email = $1';
+    const result = await this.db.query(query, [email]);
+    return result.rows[0]; // Retorna el usuario o undefined
   }
 
   async findAll() {
-    return await this.userRepository.find();
+    const result = await this.db.query('SELECT id, email FROM users');
+    return result.rows;
   }
 
   async findOne(id: number) {
-    const user = await this.userRepository.findOne({ where: { id } });
-    if (!user) throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
-    return user;
-  }
-
-  // Método extra para el Login: buscar por email
-  async findByEmail(email: string) {
-    return await this.userRepository.findOne({ where: { email } });
-  }
-
-  async update(id: number, updateUserDto: UpdateUserDto) {
-    const user = await this.findOne(id);
+    const query = 'SELECT id, email FROM users WHERE id = $1';
+    const result = await this.db.query(query, [id]);
     
-    if (updateUserDto.password) {
-      updateUserDto.password = await bcrypt.hash(updateUserDto.password, 10);
+    if (result.rows.length === 0) {
+      throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
+    }
+    
+    return result.rows[0];
+  }
+
+  async update(id: number, updateUserDto: any) {
+    // Primero verificamos que existe
+    await this.findOne(id);
+
+    let { email, password } = updateUserDto;
+    let query = 'UPDATE users SET ';
+    const params: any[] = [];
+    const sets: string[] = [];
+
+    if (email) {
+      params.push(email);
+      sets.push(`email = $${params.length}`);
     }
 
-    const updatedUser = Object.assign(user, updateUserDto);
-    return await this.userRepository.save(updatedUser);
+    if (password) {
+      const hashedPassword = await bcrypt.hash(password, 10);
+      params.push(hashedPassword);
+      sets.push(`password = $${params.length}`);
+    }
+
+    if (params.length === 0) return this.findOne(id);
+
+    params.push(id);
+    query += sets.join(', ') + ` WHERE id = $${params.length} RETURNING id, email`;
+
+    const result = await this.db.query(query, params);
+    return result.rows[0];
   }
 
   async remove(id: number) {
-    const user = await this.findOne(id);
-    await this.userRepository.remove(user);
+    const result = await this.db.query('DELETE FROM users WHERE id = $1 RETURNING id', [id]);
+    
+    if (result.rowCount === 0) {
+      throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
+    }
+    
     return { message: 'Usuario eliminado con éxito' };
   }
 }

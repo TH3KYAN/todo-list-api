@@ -12,7 +12,7 @@ export class AuthGuard implements CanActivate {
     if (!token) throw new UnauthorizedException();
     try {
       const payload = await this.jwtService.verifyAsync(token, {
-        secret: 'MI_SEMILLA_SECRETA'
+        secret: 'SECRET_KEY_UDO_2026'
       });
       request['user'] = payload;
     } catch {

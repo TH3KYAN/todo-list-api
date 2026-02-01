@@ -1,34 +1,29 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Post, Body, Param, UseGuards, Request, Get } from '@nestjs/common';
 import { CommentsService } from './comments.service';
-import { CreateCommentDto } from './dto/create-comment.dto';
-import { UpdateCommentDto } from './dto/update-comment.dto';
+import { AuthGuard } from '../auth/auth.guard'; // Ajusta la ruta si es necesario
+import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 
-@Controller('comments')
+@ApiTags('comments')
+@ApiBearerAuth()
+@UseGuards(AuthGuard)
+@Controller('tasks/:taskId/comments') // Ruta anidada para mejor orden
 export class CommentsController {
   constructor(private readonly commentsService: CommentsService) {}
 
   @Post()
-  create(@Body() createCommentDto: CreateCommentDto) {
-    return this.commentsService.create(createCommentDto);
+  @ApiOperation({ summary: 'Agregar comentario a una tarea (Punto 9)' })
+  create(
+    @Param('taskId') taskId: string,
+    @Body('content') content: string,
+    @Request() req,
+  ) {
+    // REQUERIMIENTO: El usuario se extrae del token (sub)
+    return this.commentsService.create(+taskId, req.user.sub, content);
   }
 
   @Get()
-  findAll() {
-    return this.commentsService.findAll();
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.commentsService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateCommentDto: UpdateCommentDto) {
-    return this.commentsService.update(+id, updateCommentDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.commentsService.remove(+id);
+  @ApiOperation({ summary: 'Obtener comentarios de una tarea' })
+  findAll(@Param('taskId') taskId: string) {
+    return this.commentsService.findByTask(+taskId);
   }
 }

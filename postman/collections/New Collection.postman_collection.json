@@ -1,0 +1,55 @@
+{
+  "info": {
+    "_postman_id": "5838be72-397d-4fd4-bc94-ac6ffc781e33",
+    "name": "Todo List Api",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "New Request",
+      "id": "e2b9b679-47a5-46e3-ba14-4687b7e55b5d",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": ""
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Listar Tareas",
+      "id": "fbfaaf9a-77cd-4793-b5cf-6d5658173448",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": ""
+        }
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{jwt_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "id": "db350176-52d6-46cc-b602-0f94d01c7cc6",
+      "key": "base_url",
+      "value": ""
+    },
+    {
+      "id": "b808cfc7-d88e-44da-a7d7-3577e1c69b72",
+      "key": "jwt_token",
+      "value": ""
+    }
+  ]
+}

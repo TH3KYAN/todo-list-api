@@ -1,24 +1,34 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'; // Asegúrate de que esto esté
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // --- CONFIGURACIÓN DE SWAGGER ---
+  // 1. Prefijo global: Todas tus rutas empezarán por /api (ej: /api/tasks)
+  app.setGlobalPrefix('api');
+
+  // 2. Validación Global Potenciada
+  app.useGlobalPipes(new ValidationPipe({
+    whitelist: true,            // Remueve propiedades que no estén en el DTO
+    forbidNonWhitelisted: true, // Lanza error si envían datos extra no permitidos
+    transform: true,            // Convierte automáticamente strings a números en los IDs
+  }));
+
+  // 3. Configuración de Swagger
   const config = new DocumentBuilder()
-    .setTitle('Todo List API')
-    .setDescription('Documentación de mi proyecto NestJS')
+    .setTitle('UDO - Todo List API')
+    .setDescription('Proyecto Final: Gestión de Tareas con SQL Puro (Cero ORM)')
     .setVersion('1.0')
-    .addBearerAuth() // Esto es para cuando hagamos el Login
+    .addBearerAuth() // Activa el candado para JWT
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api', app, document); 
-  // --------------------------------
+  // El acceso será en: http://localhost:3000/api/docs
+  SwaggerModule.setup('api/docs', app, document); 
 
-  app.useGlobalPipes(new ValidationPipe());
   await app.listen(3000);
+  console.log(`🚀 Servidor listo en: http://localhost:3000/api/docs`);
 }
 bootstrap();

@@ -1,26 +1,29 @@
-import { Injectable } from '@nestjs/common';
-import { CreateCategoryDto } from './dto/create-category.dto';
-import { UpdateCategoryDto } from './dto/update-category.dto';
+import { Injectable, Inject, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class CategoriesService {
-  create(createCategoryDto: CreateCategoryDto) {
-    return 'This action adds a new category';
+  constructor(@Inject('DATABASE_CONNECTION') private db: any) {}
+
+  // Punto 1: Crear categoría (Nombre, Descripción, Color Hex)
+  async create(createCategoryDto: any) {
+    const { name, description, color } = createCategoryDto;
+    const query = `
+      INSERT INTO categories (name, description, color) 
+      VALUES ($1, $2, $3) RETURNING *;
+    `;
+    const result = await this.db.query(query, [name, description, color]);
+    return result.rows[0];
   }
 
-  findAll() {
-    return `This action returns all categories`;
+  async findAll() {
+    const result = await this.db.query('SELECT * FROM categories');
+    return result.rows;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} category`;
-  }
-
-  update(id: number, updateCategoryDto: UpdateCategoryDto) {
-    return `This action updates a #${id} category`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} category`;
+  // Punto 8: Borrar categoría (CASCADE configurado en init.sql)
+  async remove(id: number) {
+    const result = await this.db.query('DELETE FROM categories WHERE id = $1 RETURNING *;', [id]);
+    if (result.rowCount === 0) throw new NotFoundException('Categoría no encontrada');
+    return { message: 'Categoría eliminada y desvinculada de las tareas (CASCADE)' };
   }
 }

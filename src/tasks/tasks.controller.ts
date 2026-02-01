@@ -1,27 +1,25 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query, Request } from '@nestjs/common';
 import { TasksService } from './tasks.service';
-import { CreateTaskDto } from './dto/create-task.dto';
-import { UpdateTaskDto } from './dto/update-task.dto';
-import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger'; // Importamos Swagger
-import { AuthGuard } from '../auth/auth.guard'; // Importaremos este vigilante ahora
+import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
+import { AuthGuard } from '../auth/auth.guard';
 
-@ApiTags('tasks') // Agrupa los endpoints en Swagger bajo el nombre "tasks"
-@ApiBearerAuth()  // Pone el icono del candado en Swagger
-@UseGuards(AuthGuard) // Protege TODAS las rutas de este controlador
+@ApiTags('tasks')
+@ApiBearerAuth()
+@UseGuards(AuthGuard)
 @Controller('tasks')
 export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
 
   @Post()
-  @ApiOperation({ summary: 'Crear una nueva tarea protegida' })
-  create(@Body() createTaskDto: CreateTaskDto) {
-    return this.tasksService.create(createTaskDto);
+  create(@Body() createTaskDto: any, @Request() req) {
+    return this.tasksService.create(createTaskDto, req.user.sub);
   }
 
   @Get()
-  @ApiOperation({ summary: 'Listar todas las tareas del usuario' })
-  findAll() {
-    return this.tasksService.findAll();
+  @ApiQuery({ name: 'userId', required: false })
+  @ApiQuery({ name: 'status', required: false })
+  findAll(@Query('userId') userId?: string, @Query('status') status?: string) {
+    return this.tasksService.findAll(userId ? +userId : undefined, status);
   }
 
   @Get(':id')
@@ -30,12 +28,27 @@ export class TasksController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateTaskDto: UpdateTaskDto) {
+  update(@Param('id') id: string, @Body() updateTaskDto: any) {
     return this.tasksService.update(+id, updateTaskDto);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.tasksService.remove(+id);
+  }
+
+  @Post(':id/categories/:categoryId')
+  addCategory(@Param('id') id: string, @Param('categoryId') categoryId: string) {
+    return this.tasksService.addCategoryToTask(+id, +categoryId);
+  }
+
+  @Get(':id/available-categories')
+  getAvailable(@Param('id') id: string) {
+    return this.tasksService.findAvailableCategories(+id);
+  }
+
+  @Post(':id/comments')
+  addComment(@Param('id') id: string, @Body('content') content: string, @Request() req) {
+    return this.tasksService.addComment(+id, req.user.sub, content);
   }
 }
