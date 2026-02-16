@@ -6,25 +6,338 @@
   },
   "item": [
     {
-      "name": "New Request",
-      "id": "e2b9b679-47a5-46e3-ba14-4687b7e55b5d",
+      "name": "1- Registro de Usuario",
+      "id": "0b904da3-e7e3-431e-8afc-b13dd6a5ad85",
       "request": {
-        "method": "GET",
+        "method": "POST",
         "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"email\": \"manuel@udo.edu.ve\",\r\n  \"password\": \"password123\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
         "url": {
-          "raw": ""
+          "raw": "{{base_url}}/auth/register",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "register"
+          ]
         }
       },
       "response": []
     },
     {
-      "name": "Listar Tareas",
-      "id": "fbfaaf9a-77cd-4793-b5cf-6d5658173448",
+      "name": "2- Login",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "id": "98618c40-7a8a-4e2d-a444-9132bc0c8227",
+            "exec": [
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "id": "a4d31bf7-e72e-44a2-be98-41b6f355fc4e",
+            "exec": [
+              "// 1. Obtenemos la respuesta en formato JSON\r",
+              "const respuesta = pm.response.json();\r",
+              "\r",
+              "// 2. Verificamos que el servidor respondió con éxito (Status 200)\r",
+              "if (pm.response.code === 200) {\r",
+              "    \r",
+              "    // 3. Si el JSON contiene el access_token, lo guardamos en la colección\r",
+              "    if (respuesta.access_token) {\r",
+              "        pm.collectionVariables.set(\"jwt_token\", respuesta.access_token);\r",
+              "        \r",
+              "        // Mensaje de confirmación en la consola de Postman (Ctrl + Alt + C)\r",
+              "        console.log(\"✅ Token actualizado correctamente en las variables de la colección.\");\r",
+              "    } else {\r",
+              "        console.warn(\"⚠️ El login fue exitoso, pero no se recibió el campo 'access_token'.\");\r",
+              "    }\r",
+              "\r",
+              "} else {\r",
+              "    console.error(\"❌ Error en la autenticación. Revisa tus credenciales.\");\r",
+              "}"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "id": "5016533d-669b-48e1-ba17-cf6b8594c46a",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"email\": \"manuel@udo.edu.ve\",\r\n  \"password\": \"password123\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/auth/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "5- Listar Tareas",
+      "id": "cf64f5f6-b2e2-4e26-b2ff-eeef64e1278e",
       "request": {
         "method": "GET",
         "header": [],
         "url": {
-          "raw": ""
+          "raw": "{{base_url}}/tasks",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "tasks"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "6- Agregar Comentario",
+      "id": "bd46c47f-7e25-4c14-b7fc-d3fa375a11b0",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"content\": \"Tarea revisada, falta ajustar el diseño.\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/tasks/1/comments",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "tasks",
+            "1",
+            "comments"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3- Logout",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "id": "c9bc77a9-ed1c-4e27-add0-426f1094ae25",
+            "exec": [
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "id": "56d62206-b602-4a6f-9808-b78bbf385d91",
+            "exec": [
+              "// Para variables de COLECCIÓN se usa pm.collectionVariables\r",
+              "pm.collectionVariables.unset(\"jwt_token\");\r",
+              "console.log(\"Token de la colección eliminado\");"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "id": "a15ddaf2-e3b6-427f-84b3-15e1f906acef",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/auth/logout",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "logout"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4- Crear Tarea",
+      "id": "7f1b676d-a423-414e-9f78-bf295b43b18c",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Finalizar documentación API\",\r\n  \"description\": \"Redactar el README y subir a GitHub\",\r\n  \"story_points\": 5,\r\n  \"deadline\": \"2024-12-31\",\r\n  \"assigned_to\": 1 \r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/tasks",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "tasks"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "7- Obtener detalles de una tarea",
+      "id": "efcaff69-f0e4-4f88-90eb-28aa1f498965",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/tasks/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "tasks",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "8- Asociar categoria a tarea",
+      "id": "c9067057-e322-469a-ada7-aa0a9e9ae8e1",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/tasks/3/categories/2",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "tasks",
+            "3",
+            "categories",
+            "2"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "9- Listar categorias disponibles",
+      "id": "22f46b32-005d-499d-b040-5b220c01c3cf",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/tasks/1/available-categories",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "tasks",
+            "1",
+            "available-categories"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "10- Eliminar categoria",
+      "id": "d43b58f7-6c1d-47dc-8940-3f32ca895c7e",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/tasks/categories/2",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "tasks",
+            "categories",
+            "2"
+          ]
         }
       },
       "response": []
@@ -42,12 +355,12 @@
   },
   "variable": [
     {
-      "id": "db350176-52d6-46cc-b602-0f94d01c7cc6",
+      "id": "b8544a62-6345-4c65-9aaa-af4c121b26ae",
       "key": "base_url",
       "value": ""
     },
     {
-      "id": "b808cfc7-d88e-44da-a7d7-3577e1c69b72",
+      "id": "e9260cc9-74cc-49f8-aac0-c29842e34381",
       "key": "jwt_token",
       "value": ""
     }
