@@ -8,7 +8,7 @@ DROP TABLE IF EXISTS categories CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
 
 -- ==========================================================
--- 2. CREACIÓN DE TABLAS (SQL Puro - Cero ORM)
+-- 2. CREACIÓN DE TABLAS
 -- ==========================================================
 
 CREATE TABLE users (
